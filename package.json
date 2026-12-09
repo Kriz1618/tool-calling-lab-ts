@@ -1,0 +1,21 @@
+{
+  "name": "tool-calling-lab-ts",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "dev": "node --watch src/main.ts",
+    "start": "node --env-file=.env src/main.ts",
+    "deterministic": "node --env-file=.env src/deterministic.main.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test test/*.test.ts"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "devDependencies": {
+    "@types/node": "^22.10.1",
+    "typescript": "5.8.3"
+  }
+}
