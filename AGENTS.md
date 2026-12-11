@@ -8,11 +8,13 @@ Keep changes small, predictable, and easy to verify.
 ## Architecture and Responsibilities
 
 - Keep responsibilities separate:
-  - `src/intent.ts`: deterministic intent classification.
-  - `src/llm.ts`: HTTP communication, message/response types, and retries.
-  - `src/tools.ts`: tool definitions and local execution.
-  - `src/main.ts`: general tool-calling flow orchestration.
-  - `src/deterministic.ts`: deterministic flow with forced tool selection.
+  - `packages/manual/src/intent.ts`: deterministic intent classification.
+  - `packages/manual/src/llm.ts`: HTTP communication and retries.
+  - `packages/core/src/types.ts`: shared message and response types.
+  - `packages/core/src/tools.ts`: tool definitions and local execution.
+  - `packages/manual/src/main.ts`: general tool-calling flow orchestration.
+  - `packages/manual/src/deterministic.ts`: deterministic flow with forced tool selection.
+  - `packages/sdk/src/main.ts`: orchestration through the official Groq SDK.
 - Do not mix HTTP logic, intent selection, tool registration, and execution in the same module.
 - Extract small functions with clear responsibilities when a function starts managing several steps.
 - Keep CLI entry points separate from reusable logic.
@@ -27,10 +29,10 @@ Keep changes small, predictable, and easy to verify.
 ## TypeScript
 
 - Respect `strict: true` and verify the project with `npm run typecheck`.
-- Preserve the types defined in `src/llm.ts` and `src/tools.ts`; avoid `any`.
+- Preserve the shared types defined in `packages/core/src/types.ts`; avoid `any`.
 - If a value is external or unknown, validate its structure before accessing specific properties.
 - Use `satisfies` and explicit types when they help preserve a response contract.
-- Do not modify `tsconfig.json` or the module format without a demonstrated need.
+- Use the shared `tsconfig.base.json` configuration for each workspace package.
 
 ## Error Handling
 

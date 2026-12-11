@@ -1,21 +1,30 @@
 {
   "name": "tool-calling-lab-ts",
-  "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
-  "scripts": {
-    "dev": "node --watch src/main.ts",
-    "start": "node --env-file=.env src/main.ts",
-    "deterministic": "node --env-file=.env src/deterministic.main.ts",
-    "typecheck": "tsc --noEmit",
-    "test": "node --test test/*.test.ts"
-  },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
+  "private": true,
   "type": "module",
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "start:manual": "npm run start -w @tool-lab/manual",
+    "start:sdk": "npm run start -w @tool-lab/sdk",
+    "deterministic": "npm run deterministic -w @tool-lab/manual",
+    "test": "npm run test -w @tool-lab/manual",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "prepare": "husky"
+  },
   "devDependencies": {
     "@types/node": "^22.10.1",
-    "typescript": "5.8.3"
+    "husky": "^9.1.7",
+    "lint-staged": "^17.7.0",
+    "typescript": "^5.8.3"
+  },
+  "lint-staged": {
+    "*.{ts,tsx}": [
+      "prettier --write"
+    ],
+    "*.{json,md}": [
+      "prettier --write"
+    ]
   }
 }

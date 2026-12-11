@@ -1,5 +1,5 @@
 // src/intent.ts
-export type ToolName = 'calculate' | 'get_weather';
+export type ToolName = "calculate" | "get_weather";
 
 const PATTERNS = {
   weather: /\b(?:weather|clima|tiempo|temperatura|temperature)\b/i,
@@ -11,12 +11,13 @@ const PATTERNS = {
 
 export function selectTool(input: string): ToolName {
   const wantsWeather = PATTERNS.weather.test(input);
-  const wantsCalculation = PATTERNS.calculation.test(input) || PATTERNS.arithmetic.test(input);
+  const wantsCalculation =
+    PATTERNS.calculation.test(input) || PATTERNS.arithmetic.test(input);
 
   if (wantsWeather && wantsCalculation) {
-    throw new Error('Cannot deterministically select a single tool');
+    throw new Error("Cannot deterministically select a single tool");
   }
-  if (wantsWeather) return 'get_weather';
-  if (wantsCalculation) return 'calculate';
-  throw new Error('No deterministic tool route matches this input');
+  if (wantsWeather) return "get_weather";
+  if (wantsCalculation) return "calculate";
+  throw new Error("No deterministic tool route matches this input");
 }

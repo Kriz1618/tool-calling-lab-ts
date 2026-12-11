@@ -1,0 +1,12 @@
+{
+  "name": "@tool-lab/core",
+  "version": "0.0.1",
+  "type": "module",
+  "exports": {
+    "./tools": "./src/tools.ts",
+    "./types": "./src/types.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  }
+}

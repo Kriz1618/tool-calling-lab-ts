@@ -1,0 +1,14 @@
+{
+  "name": "@tool-lab/manual",
+  "version": "0.0.1",
+  "type": "module",
+  "dependencies": {
+    "@tool-lab/core": "*"
+  },
+  "scripts": {
+    "start": "node --env-file=../../.env src/main.ts",
+    "deterministic": "node --env-file=../../.env src/deterministic.main.ts",
+    "test": "node --test test/*.test.ts",
+    "typecheck": "tsc --noEmit"
+  }
+}

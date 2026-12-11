@@ -44,18 +44,18 @@ GROQ_MODEL=openai/gpt-oss-20b
 
 ## Usage
 
-Run a default question:
+Run a default question with the fetch-based implementation:
 
 ```bash
-npm start
+npm run start:manual
 ```
 
 Run custom input:
 
 ```bash
-npm start -- "How much is 25 times 4?"
-npm start -- "What is the weather in Tokyo?"
-npm start -- "What is the weather in Madrid?"
+npm run start:manual -- "How much is 25 times 4?"
+npm run start:manual -- "What is the weather in Tokyo?"
+npm run start:manual -- "What is the weather in Madrid?"
 ```
 
 The text after `--` is joined to form the message.
@@ -63,19 +63,20 @@ The text after `--` is joined to form the message.
 To log requests and responses during the flow:
 
 ```bash
-npm start -- --debug "How much is 25 times 4?"
+npm run start:manual -- --debug "How much is 25 times 4?"
 ```
 
-For development, use:
+Compare the fetch-based implementation with the official SDK:
 
 ```bash
-npm run dev
+npm run start:manual -- "How much is 25 times 4?"
+npm run start:sdk -- "How much is 25 times 4?"
 ```
 
 Compare the model response with the deterministic version using the same question:
 
 ```bash
-npm start -- "How much is 25 times 4?"
+npm run start:manual -- "How much is 25 times 4?"
 npm run deterministic -- "How much is 25 times 4?"
 ```
 
@@ -83,19 +84,28 @@ The deterministic version routes weather or calculation questions to a tool usin
 
 ## Structure
 
-- `src/main.ts`: orchestration loop, iteration limit, and CLI entry point.
-- `src/deterministic.ts`: local tool selection and forced tool selection for comparison with the LLM-based version.
-- `src/llm.ts`: Groq HTTP calls, types, and retries for network, HTTP 429, and 5xx errors.
-- `src/tools.ts`: tool catalog and local execution.
-- `test/`: unit tests for the different flows.
+- `packages/core/src/tools.ts`: shared tool catalog and local execution.
+- `packages/core/src/types.ts`: shared message, tool, and API error types.
+- `packages/manual/src/main.ts`: fetch-based orchestration loop and CLI entry point.
+- `packages/manual/src/deterministic.ts` and `packages/manual/src/intent.ts`: forced tool selection and deterministic routing.
+- `packages/manual/src/llm.ts`: Groq HTTP calls and retries for network, HTTP 429, and 5xx errors.
+- `packages/manual/test/`: unit tests for the manual flows.
+- `packages/sdk/src/main.ts`: orchestration using the official `groq-sdk`.
 
 ## Tests
 
 The tests use `node:test` and do not make real calls to Groq.
 
 ```bash
-npm test
+npm run test
 npm run typecheck
+```
+
+The fetch-based and SDK entry points can be run with:
+
+```bash
+npm run start:manual -- "How much is 25 times 4?"
+npm run start:sdk -- "How much is 25 times 4?"
 ```
 
 The cases cover:

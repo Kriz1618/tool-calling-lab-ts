@@ -1,9 +1,10 @@
-import { chatCompletion, type ChatMessage } from './llm.ts';
-import { TOOLS, executeTool, type ToolCall } from './tools.ts';
-import { pathToFileURL } from 'node:url';
+import { chatCompletion } from "./llm.ts";
+import type { ChatMessage, ToolCall } from "@tool-lab/core/types";
+import { TOOLS, executeTool } from "@tool-lab/core/tools";
+import { pathToFileURL } from "node:url";
 
 const MAX_ITERATIONS = 5;
-const DEBUG = process.argv.includes('--debug');
+const DEBUG = process.argv.includes("--debug");
 
 type ChatCompletion = typeof chatCompletion;
 type ExecuteTool = typeof executeTool;
@@ -25,36 +26,38 @@ export async function run(
   const debug = options.debug ?? DEBUG;
 
   function log(...args: unknown[]) {
-    if (debug) console.log('[debug]', ...args);
+    if (debug) console.log("[debug]", ...args);
   }
 
-  const messages: ChatMessage[] = [{ role: 'user', content: userInput }];
+  const messages: ChatMessage[] = [{ role: "user", content: userInput }];
 
   for (let i = 0; i < maxIterations; i++) {
-    log('Request messages:', JSON.stringify(messages, null, 2));
+    log("Request messages:", JSON.stringify(messages, null, 2));
 
     const response = await requestCompletion(messages, TOOLS);
     const choice = response.choices[0];
 
-    log('Response choice:', JSON.stringify(choice, null, 2));
+    log("Response choice:", JSON.stringify(choice, null, 2));
 
-    if (choice.finish_reason === 'stop') {
-      return choice.message.content ?? '';
+    if (choice.finish_reason === "stop") {
+      return choice.message.content ?? "";
     }
 
-    if (choice.finish_reason === 'tool_calls') {
+    if (choice.finish_reason === "tool_calls") {
       const toolCalls = choice.message.tool_calls ?? [];
       messages.push({
-        role: 'assistant',
+        role: "assistant",
         content: choice.message.content,
         tool_calls: toolCalls,
       });
 
       for (const call of toolCalls as ToolCall[]) {
-        log(`Executing tool ${call.function.name} with args ${call.function.arguments}`);
+        log(
+          `Executing tool ${call.function.name} with args ${call.function.arguments}`,
+        );
         const result = runTool(call.function.name, call.function.arguments);
         messages.push({
-          role: 'tool',
+          role: "tool",
           tool_call_id: call.id,
           content: result,
         });
@@ -66,17 +69,23 @@ export async function run(
     throw new Error(`Unexpected finish_reason: ${choice.finish_reason}`);
   }
 
-  throw new Error('Max iterations exceeded');
+  throw new Error("Max iterations exceeded");
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const input = process.argv.slice(2).filter((a) => a !== '--debug').join(' ')
-    || '¿Cuánto es 25 por 4?';
+if (
+  process.argv[1] &&
+  import.meta.url === pathToFileURL(process.argv[1]).href
+) {
+  const input =
+    process.argv
+      .slice(2)
+      .filter((a) => a !== "--debug")
+      .join(" ") || "¿Cuánto es 25 por 4?";
 
   run(input)
-    .then((answer) => console.log('\nAnswer:', answer))
+    .then((answer) => console.log("\nAnswer:", answer))
     .catch((err: unknown) => {
-      console.error('Error:', err instanceof Error ? err.message : String(err));
+      console.error("Error:", err instanceof Error ? err.message : String(err));
       process.exit(1);
     });
 }
